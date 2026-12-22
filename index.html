@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Интерактивное видео — Импульс тела. Импульс системы тел (9 класс)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #071324;
+      --bg-panel: #0d2137;
+      --accent-sky: #38bdf8;
+      --accent-orange: #fb923c;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-deep);
+      color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.14), transparent 40%),
+        radial-gradient(circle at 86% 20%, rgba(251, 146, 60, 0.12), transparent 38%),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    /* CSS vector arrow above letters without combining Unicode glyphs */
+    .vec {
+      position: relative;
+      display: inline-block;
+      line-height: 1.05;
+      padding-top: 0.28em;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.34em;
+      left: 50%;
+      transform: translateX(-50%) scale(0.78);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.65em;
+      font-weight: 700;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .panel {
+      background: rgba(13, 33, 55, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #071324;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    }
+    input[type="range"].orange-slider::-webkit-slider-thumb {
+      background: #fb923c;
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.65);
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      cursor: pointer;
+    }
+    .timeline-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #fb923c);
+      width: 0%;
+    }
+    .checkpoint-marker {
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #fb923c;
+      border: 2px solid #071324;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(251, 146, 60, 0.8);
+      pointer-events: none;
+    }
+    .checkpoint-marker.done {
+      background: #34d399;
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased overflow-x-hidden">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-[#071324]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#38bdf8] to-[#fb923c] flex items-center justify-center text-slate-950 font-display font-extrabold text-lg shadow-lg shadow-sky-500/20">
+          <span class="vec">p</span>
+        </div>
+        <div>
+          <div class="font-display font-bold text-sm sm:text-base text-white">Интерактивное видео-тренажёр</div>
+          <div class="text-xs text-[#38bdf8]">Физика • 9 класс • Импульс тела и системы тел</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button id="openEmbedBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0d2137] hover:bg-slate-800 border border-sky-500/40 text-sky-300 text-xs sm:text-sm font-semibold transition">
+          Встроить в Classroom / Скачать HTML
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <!-- Chapters Bar -->
+    <div id="chaptersBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-5"></div>
+
+    <!-- Main Video Player Shell -->
+    <section class="panel rounded-3xl overflow-hidden shadow-2xl shadow-slate-950/60">
+      <!-- Canvas Stage + Overlays -->
+      <div class="relative bg-[#050e1b] aspect-video w-full overflow-hidden">
+        <canvas id="videoCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Chapter 02 Overlay Sliders -->
+        <div id="chapter2Overlay" class="hidden absolute top-4 right-4 z-20 w-64 sm:w-72 rounded-2xl bg-[#071324]/90 border border-sky-400/40 p-4 backdrop-blur-md shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">Параметры в кадре</span>
+            <span class="text-[11px] text-slate-400">Глава 02</span>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Масса m</span>
+                <span class="font-bold text-[#38bdf8]"><span id="overlayMassVal">2.0</span> кг</span>
+              </div>
+              <input id="overlayMass" type="range" min="0.5" max="10" step="0.5" value="2" class="w-full" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">Скорость v</span>
+                <span class="font-bold text-[#fb923c]"><span id="overlayVelVal">3.0</span> м/с</span>
+              </div>
+              <input id="overlayVel" type="range" min="0" max="10" step="0.5" value="3" class="w-full orange-slider" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Subtitles Overlay -->
+        <div id="subtitlesBox" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 max-w-[92%] px-4 py-2 rounded-xl bg-[#071324]/88 border border-slate-700/80 text-center text-xs sm:text-sm md:text-base text-slate-100 shadow-lg pointer-events-none">
+          Нажмите «Play», чтобы запустить интерактивный разбор темы.
+        </div>
+
+        <!-- Checkpoint Modal Overlay -->
+        <div id="checkpointModal" class="hidden absolute inset-0 z-30 bg-[#050e1b]/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="panel rounded-3xl max-w-xl w-full p-6 sm:p-7 border border-[#fb923c]/50 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-3 py-1 rounded-full bg-orange-500/20 text-[#fb923c] text-xs font-bold uppercase tracking-wider">
+                Контрольная точка
+              </span>
+              <span id="cpChapterLabel" class="text-xs text-slate-400"></span>
+            </div>
+            <h3 id="cpQuestion" class="text-lg sm:text-xl font-bold text-white mb-4 leading-snug"></h3>
+            <div id="cpOptions" class="grid sm:grid-cols-2 gap-2.5 mb-4"></div>
+            <div id="cpFeedback" class="hidden rounded-2xl p-3.5 text-sm border mb-4"></div>
+            <div class="flex justify-end">
+              <button id="cpContinueBtn" type="button" disabled class="px-5 py-2.5 rounded-xl bg-[#38bdf8] disabled:opacity-40 disabled:cursor-not-allowed hover:bg-sky-300 text-slate-950 font-bold text-sm transition">
+                Продолжить видео →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="p-4 sm:p-5 bg-[#09182b] border-t border-slate-800 space-y-3.5">
+        <!-- Scrubber Timeline -->
+        <div>
+          <div id="timelineTrack" class="timeline-track">
+            <div id="timelineFill" class="timeline-fill"></div>
+            <div id="checkpointMarkers"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-400 mt-1.5">
+            <span id="timeCurrent">00:00</span>
+            <span id="currentChapterTitle" class="text-[#38bdf8] font-medium truncate px-2">01. Введение и Декарт</span>
+            <span id="timeTotal">02:30</span>
+          </div>
+        </div>
+
+        <!-- Buttons Row -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="playPauseBtn" type="button" class="px-5 py-2.5 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-sm transition shadow-lg shadow-sky-500/20">
+              ▶ Play
+            </button>
+            <button id="restartBtn" type="button" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold transition">
+              ↺ Начало
+            </button>
+
+            <!-- Speed Selector -->
+            <div class="flex items-center bg-slate-900 border border-slate-700 rounded-xl p-1 text-xs">
+              <button type="button" data-speed="0.75" class="speed-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white">0.75x</button>
+              <button type="button" data-speed="1" class="speed-btn px-2.5 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 font-bold">1x</button>
+              <button type="button" data-speed="1.25" class="speed-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white">1.25x</button>
+              <button type="button" data-speed="1.5" class="speed-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white">1.5x</button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="voiceBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-sky-300 transition">
+              🔊 Озвучка: ВКЛ
+            </button>
+            <button id="soundFxBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-amber-300 transition">
+              🎵 Звук удара: ВКЛ
+            </button>
+            <button id="checkpointsToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-[#fb923c]/50 text-xs sm:text-sm font-semibold text-[#fb923c] transition">
+              ⏸ Чекпоинты: ВКЛ
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Info Strip -->
+    <section class="grid md:grid-cols-3 gap-4 mt-6">
+      <div class="panel rounded-2xl p-4">
+        <div class="text-xs uppercase tracking-wider text-[#38bdf8] font-bold mb-1">Формулы главы</div>
+        <div id="infoFormulas" class="font-display text-lg font-bold text-white">
+          «количество движения» • impulsus
+        </div>
+      </div>
+      <div class="panel rounded-2xl p-4">
+        <div class="text-xs uppercase tracking-wider text-[#fb923c] font-bold mb-1">Прогресс чекпоинтов</div>
+        <div class="text-sm text-slate-200">
+          Решено: <strong id="cpScoreText" class="text-emerald-400">0 / 5</strong> контрольных точек
+        </div>
+      </div>
+      <div class="panel rounded-2xl p-4">
+        <div class="text-xs uppercase tracking-wider text-cyan-300 font-bold mb-1">Совет учителю</div>
+        <div class="text-xs sm:text-sm text-slate-300">
+          Оранжевые точки на шкале времени — паузы с вопросами для фронтальной проверки класса.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Embed / Download Modal -->
+  <div id="embedModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="panel rounded-3xl max-w-2xl w-full p-6 sm:p-7 border border-sky-400/40 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-display text-xl font-bold text-white">Встроить в Classroom / Скачать HTML</h3>
+        <button id="closeEmbedBtn" type="button" class="text-slate-400 hover:text-white text-xl leading-none">✕</button>
+      </div>
+      <p class="text-sm text-slate-300 mb-3">
+        1. Загрузите этот файл на бесплатный хостинг (Netlify Drop, Cloudflare Pages или GitHub Pages) и вставьте полученную ссылку в <code class="text-sky-300">src</code>:
+      </p>
+      <textarea id="iframeCodeArea" readonly rows="3" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs text-sky-200 font-mono mb-3">&lt;iframe src="https://ВАШ-ДОМЕН/impulse_interactive_video.html" width="100%" height="620" style="border:0;border-radius:16px;" allowfullscreen&gt;&lt;/iframe&gt;</textarea>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2.5">
+          <button id="copyIframeBtn" type="button" class="px-4 py-2 rounded-xl bg-[#38bdf8] hover:bg-sky-300 text-slate-950 font-bold text-sm transition">
+            Копировать iframe
+          </button>
+          <button id="downloadHtmlBtn" type="button" class="px-4 py-2 rounded-xl bg-[#fb923c] hover:bg-orange-400 text-slate-950 font-bold text-sm transition">
+            Скачать HTML-файл
+          </button>
+        </div>
+        <span id="copyStatus" class="text-xs text-emerald-400 hidden">Скопировано!</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Chapters, Subtitles & Checkpoints Data (Total duration: 150s = 02:30)
+    // =========================================================================
+    const TOTAL_DURATION = 150;
+
+    const CHAPTERS = [
+      {
+        id: 0,
+        code: '01',
+        title: 'Введение и Декарт',
+        start: 0,
+        end: 30,
+        formulas: '«количество движения» • impulsus',
+        voice: 'В семнадцатом веке Рене Декарт ввёл понятие количества движения. Сегодня мы называем его импульсом тела.'
+      },
+      {
+        id: 1,
+        code: '02',
+        title: 'Импульс тела',
+        start: 30,
+        end: 60,
+        formulas: 'p = m · v  [кг · м/с]',
+        voice: 'Импульс тела равен произведению массы на скорость. Направление вектора импульса совпадает со скоростью.'
+      },
+      {
+        id: 2,
+        code: '03',
+        title: 'Импульс силы',
+        start: 60,
+        end: 90,
+        formulas: 'F · Δt = Δp  [Н · с]',
+        voice: 'Произведение силы на время её действия называется импульсом силы и равно изменению импульса тела.'
+      },
+      {
+        id: 3,
+        code: '04',
+        title: 'Система тел и внутренние силы',
+        start: 90,
+        end: 120,
+        formulas: 'F₁₂ = −F₂₁  (III закон Ньютона)',
+        voice: 'Внутри механической системы тела взаимодействуют с равными по модулю, но противоположными внутренними силами.'
+      },
+      {
+        id: 4,
+        code: '05',
+        title: 'Закон изменения импульса',
+        start: 120,
+        end: 150,
+        formulas: 'Δp_сист = F_внеш · Δt',
+        voice: 'Изменить импульс системы могут только внешние силы. Если их равнодействующая равна нулю, импульс сохраняется.'
+      }
+    ];
+
+    const CHECKPOINTS = [
+      {
+        id: 'cp1',
+        time: 26,
+        chapter: 'Глава 01 • Введение и Декарт',
+        question: 'Как исторически Рене Декарт называл величину, которую мы сегодня называем импульсом тела?',
+        options: ['Количество движения', 'Живая сила', 'Кинетическая энергия', 'Мера инерции'],
+        correct: 0,
+        explain: 'Рене Декарт ввёл термин «количество движения»; слово «импульс» происходит от латинского impulsus — толчок.'
+      },
+      {
+        id: 'cp2',
+        time: 56,
+        chapter: 'Глава 02 • Импульс тела',
+        question: 'Чему равен модуль импульса тела массой 2 кг, движущегося со скоростью 3 м/с?',
+        options: ['6 кг·м/с', '1,5 кг·м/с', '5 кг·м/с', '9 кг·м/с'],
+        correct: 0,
+        explain: 'По формуле p = m · v получаем 2 кг · 3 м/с = 6 кг·м/с.'
+      },
+      {
+        id: 'cp3',
+        time: 86,
+        chapter: 'Глава 03 • Импульс силы',
+        question: 'Какая единица измерения в СИ эквивалентна импульсу силы F · Δt?',
+        options: ['Н · с (и кг·м/с)', 'Н / с', 'Дж · с', 'кг · м/с²'],
+        correct: 0,
+        explain: 'Из второго закона Ньютона в импульсной форме F·Δt = Δp следует, что 1 Н·с = 1 кг·м/с.'
+      },
+      {
+        id: 'cp4',
+        time: 116,
+        chapter: 'Глава 04 • Система тел',
+        question: 'Как соотносятся внутренние силы взаимодействия F₁₂ и F₂₁ двух тел замкнутой системы?',
+        options: ['F₁₂ = −F₂₁', 'F₁₂ = F₂₁', 'F₁₂ = 0', 'F₁₂ > F₂₁'],
+        correct: 0,
+        explain: 'По третьему закону Ньютона внутренние силы равны по модулю и противоположны по направлению.'
+      },
+      {
+        id: 'cp5',
+        time: 145,
+        chapter: 'Глава 05 • Закон изменения импульса',
+        question: 'Что может изменить суммарный импульс механической системы тел?',
+        options: ['Только внешние силы', 'Только внутренние силы', 'Любые силы внутри системы', 'Только масса тел'],
+        correct: 0,
+        explain: 'Внутренние силы взаимно компенсируются, поэтому Δp_сист = F_внеш · Δt.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. Web Audio API Synthesizer + Web Speech API Narrator
+    // =========================================================================
+    let audioCtx = null;
+    let soundFxEnabled = true;
+    let voiceEnabled = true;
+    let lastSpokenChapter = -1;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playImpactSound(intensity = 1) {
+      if (!soundFxEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150 * Math.min(1.5, Math.max(0.7, intensity)), now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.18);
+
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } catch (_) {}
+    }
+
+    function playFeedbackTone(isCorrect) {
+      if (!soundFxEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isCorrect ? 587.33 : 220, now);
+        if (isCorrect) {
+          osc.frequency.setValueAtTime(880, now + 0.09);
+        }
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.27);
+      } catch (_) {}
+    }
+
+    function speakChapter(chapter) {
+      if (!voiceEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(chapter.voice);
+        utter.lang = 'ru-RU';
+        utter.rate = playbackRate;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 3. Player State & DOM References
+    // =========================================================================
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const timelineTrack = document.getElementById('timelineTrack');
+    const timelineFill = document.getElementById('timelineFill');
+    const checkpointMarkers = document.getElementById('checkpointMarkers');
+    const timeCurrentEl = document.getElementById('timeCurrent');
+    const currentChapterTitleEl = document.getElementById('currentChapterTitle');
+    const subtitlesBox = document.getElementById('subtitlesBox');
+    const infoFormulasEl = document.getElementById('infoFormulas');
+    const chapter2Overlay = document.getElementById('chapter2Overlay');
+    const overlayMass = document.getElementById('overlayMass');
+    const overlayVel = document.getElementById('overlayVel');
+    const overlayMassVal = document.getElementById('overlayMassVal');
+    const overlayVelVal = document.getElementById('overlayVelVal');
+    const checkpointsToggleBtn = document.getElementById('checkpointsToggleBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const soundFxBtn = document.getElementById('soundFxBtn');
+    const cpScoreText = document.getElementById('cpScoreText');
+
+    // Checkpoint modal refs
+    const checkpointModal = document.getElementById('checkpointModal');
+    const cpChapterLabel = document.getElementById('cpChapterLabel');
+    const cpQuestion = document.getElementById('cpQuestion');
+    const cpOptions = document.getElementById('cpOptions');
+    const cpFeedback = document.getElementById('cpFeedback');
+    const cpContinueBtn = document.getElementById('cpContinueBtn');
+
+    let isPlaying = false;
+    let currentTime = 0;
+    let playbackRate = 1;
+    let checkpointsEnabled = true;
+    let triggeredCheckpoints = new Set();
+    let solvedCorrectly = new Set();
+    let activeCheckpoint = null;
+    let lastFrameTs = null;
+    let lastImpactBucket = -1;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function getChapterAt(t) {
+      return CHAPTERS.find((c) => t >= c.start && t < c.end) || CHAPTERS[CHAPTERS.length - 1];
+    }
+
+    // Build chapters bar & timeline markers
+    const chaptersBar = document.getElementById('chaptersBar');
+    CHAPTERS.forEach((ch) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.chapterId = ch.id;
+      btn.className = 'chapter-btn text-left px-3.5 py-2.5 rounded-2xl panel hover:border-[#38bdf8]/60 transition';
+      btn.innerHTML = `<div class="text-[11px] font-bold text-[#38bdf8]">ГЛАВА ${ch.code}</div><div class="text-xs sm:text-sm font-semibold text-white truncate">${ch.title}</div>`;
+      btn.addEventListener('click', () => seekTo(ch.start + 0.1));
+      chaptersBar.appendChild(btn);
+    });
+
+    function renderCheckpointMarkers() {
+      checkpointMarkers.innerHTML = '';
+      CHECKPOINTS.forEach((cp) => {
+        const marker = document.createElement('div');
+        marker.className = 'checkpoint-marker' + (solvedCorrectly.has(cp.id) ? ' done' : '');
+        marker.style.left = `${(cp.time / TOTAL_DURATION) * 100}%`;
+        marker.title = `${cp.chapter} (${formatTime(cp.time)})`;
+        checkpointMarkers.appendChild(marker);
+      });
+    }
+    renderCheckpointMarkers();
+
+    function seekTo(newTime) {
+      currentTime = Math.max(0, Math.min(TOTAL_DURATION, newTime));
+      // Allow re-triggering checkpoints after currentTime if user scrubbed backward
+      triggeredCheckpoints.forEach((id) => {
+        const cp = CHECKPOINTS.find((x) => x.id === id);
+        if (cp && currentTime < cp.time - 1.5) {
+          triggeredCheckpoints.delete(id);
+        }
+      });
+      const ch = getChapterAt(currentTime);
+      lastSpokenChapter = ch.id;
+      updateUiForChapter(ch);
+      if (isPlaying) speakChapter(ch);
+    }
+
+    function updateUiForChapter(ch) {
+      currentChapterTitleEl.textContent = `${ch.code}. ${ch.title}`;
+      subtitlesBox.textContent = ch.voice;
+      infoFormulasEl.textContent = ch.formulas;
+      chapter2Overlay.classList.toggle('hidden', ch.id !== 1);
+
+      document.querySelectorAll('.chapter-btn').forEach((btn) => {
+        const active = Number(btn.dataset.chapterId) === ch.id;
+        btn.classList.toggle('border-[#38bdf8]', active);
+        btn.classList.toggle('bg-sky-500/15', active);
+      });
+    }
+
+    function openCheckpoint(cp) {
+      isPlaying = false;
+      playPauseBtn.textContent = '▶ Play';
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      activeCheckpoint = cp;
+      cpChapterLabel.textContent = cp.chapter;
+      cpQuestion.textContent = cp.question;
+      cpOptions.innerHTML = '';
+      cpFeedback.classList.add('hidden');
+      cpContinueBtn.disabled = true;
+
+      cp.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'text-left px-4 py-3 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-[#38bdf8] text-sm text-slate-100 transition';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          const isCorrect = idx === cp.correct;
+          playFeedbackTone(isCorrect);
+          Array.from(cpOptions.children).forEach((b, i) => {
+            b.disabled = true;
+            if (i === cp.correct) {
+              b.className = 'text-left px-4 py-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200 text-sm font-semibold';
+            } else if (i === idx && !isCorrect) {
+              b.className = 'text-left px-4 py-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200 text-sm font-semibold';
+            }
+          });
+          if (isCorrect) {
+            solvedCorrectly.add(cp.id);
+            cpScoreText.textContent = `${solvedCorrectly.size} / ${CHECKPOINTS.length}`;
+            renderCheckpointMarkers();
+            cpFeedback.className = 'rounded-2xl p-3.5 text-sm border mb-4 bg-emerald-500/15 border-emerald-400/40 text-emerald-200';
+            cpFeedback.innerHTML = `<strong>Верно!</strong> ${cp.explain}`;
+          } else {
+            cpFeedback.className = 'rounded-2xl p-3.5 text-sm border mb-4 bg-rose-500/15 border-rose-400/40 text-rose-200';
+            cpFeedback.innerHTML = `<strong>Обратите внимание:</strong> ${cp.explain}`;
+          }
+          cpFeedback.classList.remove('hidden');
+          cpContinueBtn.disabled = false;
+        });
+        cpOptions.appendChild(btn);
+      });
+
+      checkpointModal.classList.remove('hidden');
+    }
+
+    cpContinueBtn.addEventListener('click', () => {
+      checkpointModal.classList.add('hidden');
+      activeCheckpoint = null;
+      currentTime = Math.min(TOTAL_DURATION, currentTime + 1.2);
+      isPlaying = true;
+      playPauseBtn.textContent = '⏸ Pause';
+      speakChapter(getChapterAt(currentTime));
+    });
+
+    // =========================================================================
+    // 4. Canvas Vector Drawing Helpers & 5 Chapters Animation
+    // =========================================================================
+    function drawArrow(x1, y1, x2, y2, color, width = 4, label = '') {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const head = 12;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 16px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, (x1 + x2) / 2, Math.min(y1, y2) - 12);
+      }
+      ctx.restore();
+    }
+
+    function drawCart(x, y, w, h, color, label, sub) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.arc(x + 18, y + h + 6, 9, 0, Math.PI * 2);
+      ctx.arc(x + w - 18, y + h + 6, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#071324';
+      ctx.font = '800 18px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h / 2 + 2);
+      if (sub) {
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillText(sub, x + w / 2, y + h / 2 + 20);
+      }
+      ctx.restore();
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function renderFrame(t) {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Subtle blueprint grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 48) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 48) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const ch = getChapterAt(t);
+      const localT = t - ch.start;
+      const dur = ch.end - ch.start;
+      const prog = Math.min(1, Math.max(0, localT / dur));
+
+      // Header badge inside video
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 13px Montserrat, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`ГЛАВА ${ch.code} • ${ch.title.toUpperCase()}`, 28, 36);
+
+      const floorY = h * 0.72;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(28, floorY);
+      ctx.lineTo(w - 28, floorY);
+      ctx.stroke();
+
+      if (ch.id === 0) {
+        // Chapter 01: Descartes & Newton's cradle
+        const count = 4;
+        const startX = w * 0.5 - 120;
+        const topY = h * 0.22;
+        const len = 140;
+        const swing = Math.sin(prog * Math.PI * 4) * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const ax = startX + i * 68;
+          let angle = 0;
+          if (i === 0 && swing < 0) angle = swing;
+          if (i === count - 1 && swing > 0) angle = swing;
+          const bx = ax + Math.sin(angle) * len;
+          const by = topY + Math.cos(angle) * len;
+
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ax, topY); ctx.lineTo(bx, by); ctx.stroke();
+
+          ctx.fillStyle = i === 0 ? '#fb923c' : '#38bdf8';
+          ctx.beginPath(); ctx.arc(bx, by, 26, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 22px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Рене Декарт (1596–1650): «количество движения»', w * 0.5, floorY + 42);
+      } else if (ch.id === 1) {
+        // Chapter 02: p = m * v with live sliders
+        const m = parseFloat(overlayMass.value);
+        const v = parseFloat(overlayVel.value);
+        const p = m * v;
+        const cartW = 68 + m * 6;
+        const cartH = 54;
+        const maxTravel = Math.max(120, w * 0.58 - cartW);
+        const x = 60 + ((t * 18 * (0.4 + v * 0.12)) % maxTravel);
+        const y = floorY - cartH - 12;
+
+        drawCart(x, y, cartW, cartH, '#38bdf8', `${m} кг`, `v=${v} м/с`);
+        const vecLen = Math.min(220, Math.max(16, p * 4.2));
+        drawArrow(x + cartW / 2, y - 24, x + cartW / 2 + vecLen, y - 24, '#fb923c', 5, `p = ${p.toFixed(1)} кг·м/с`);
+      } else if (ch.id === 2) {
+        // Chapter 03: Impulse of force F * dt = dp
+        const barW = Math.min(540, w * 0.65);
+        const barX = (w - barW) / 2;
+        const barY = h * 0.34;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(barX, barY, barW, 56, 12); ctx.fill(); ctx.stroke();
+
+        const pulse = Math.sin(prog * Math.PI);
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.roundRect(barX + 4, barY + 4, (barW - 8) * pulse, 48, 10); ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 22px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('F · Δt = Δp  (измеряется в Н · с)', w * 0.5, barY - 22);
+        ctx.font = '500 16px Inter, sans-serif';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Чем больше время действия силы Δt, тем больше изменение импульса', w * 0.5, floorY + 42);
+      } else if (ch.id === 3) {
+        // Chapter 04: Internal forces F12 = -F21
+        const mid = w * 0.5;
+        const gap = 36 + Math.sin(prog * Math.PI * 2) * 24;
+        const wCart = 96;
+        const hCart = 56;
+        const y = floorY - hCart - 12;
+
+        drawCart(mid - gap - wCart, y, wCart, hCart, '#38bdf8', 'Тело 1', 'm₁');
+        drawCart(mid + gap, y, wCart, hCart, '#fb923c', 'Тело 2', 'm₂');
+
+        drawArrow(mid - gap, y + hCart / 2, mid - gap - 90, y + hCart / 2, '#38bdf8', 5, 'F₂₁');
+        drawArrow(mid + gap, y + hCart / 2, mid + gap + 90, y + hCart / 2, '#fb923c', 5, 'F₁₂');
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '700 20px Montserrat, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Внутренние силы компенсируют друг друга: F₁₂ + F₂₁ = 0', mid, floorY + 42);
+      } else {
+        // Chapter 05: Inelastic collision & conservation
+        const w1 = 84;
+        const w2 = 96;
+        const hCart = 56;
+        const y = floorY - hCart - 12;
+        const collideProg = Math.min(1, prog * 1.45);
+        const impactX = w * 0.52;
+
+        let x1, x2;
+        if (collideProg < 0.55) {
+          const k = collideProg / 0.55;
+          x1 = 60 + (impactX - w1 - 60) * k;
+          x2 = impactX + 30;
+          drawArrow(x1 + w1 / 2, y - 22, x1 + w1 / 2 + 95, y - 22, '#38bdf8', 4, 'p₁');
+        } else {
+          const bucket = Math.floor(t);
+          if (bucket !== lastImpactBucket && isPlaying) {
+            lastImpactBucket = bucket;
+            playImpactSound(1.1);
+          }
+          const k = (collideProg - 0.55) / 0.45;
+          x1 = impactX - w1 + k * (w * 0.25);
+          x2 = x1 + w1 + 4;
+          drawArrow(x1 + w1 / 2, y - 22, x1 + w1 / 2 + 120, y - 22, '#fb923c', 5, 'p_сист = const');
+        }
+
+        drawCart(x1, y, w1, hCart, '#38bdf8', 'm₁', 'v₁');
+        drawCart(x2, y, w2, hCart, '#fb923c', 'm₂', '0');
+      }
+
+      // Checkpoints trigger while playing
+      if (isPlaying && checkpointsEnabled && !activeCheckpoint) {
+        for (const cp of CHECKPOINTS) {
+          if (!triggeredCheckpoints.has(cp.id) && t >= cp.time && t < cp.time + 1.2) {
+            triggeredCheckpoints.add(cp.id);
+            openCheckpoint(cp);
+            break;
+          }
+        }
+      }
+    }
+
+    function loop(ts) {
+      if (lastFrameTs === null) lastFrameTs = ts;
+      const dt = (ts - lastFrameTs) / 1000;
+      lastFrameTs = ts;
+
+      if (isPlaying && !activeCheckpoint) {
+        currentTime += dt * playbackRate;
+        const prevCh = getChapterAt(currentTime - dt * playbackRate);
+        const currCh = getChapterAt(currentTime);
+        if (currCh.id !== lastSpokenChapter) {
+          lastSpokenChapter = currCh.id;
+          updateUiForChapter(currCh);
+          speakChapter(currCh);
+        }
+        if (currentTime >= TOTAL_DURATION) {
+          currentTime = TOTAL_DURATION;
+          isPlaying = false;
+          playPauseBtn.textContent = '▶ Play';
+        }
+      }
+
+      timelineFill.style.width = `${(currentTime / TOTAL_DURATION) * 100}%`;
+      timeCurrentEl.textContent = formatTime(currentTime);
+      renderFrame(currentTime);
+      requestAnimationFrame(loop);
+    }
+
+    // Controls events
+    playPauseBtn.addEventListener('click', () => {
+      ensureAudioCtx();
+      if (currentTime >= TOTAL_DURATION) currentTime = 0;
+      isPlaying = !isPlaying;
+      playPauseBtn.textContent = isPlaying ? '⏸ Pause' : '▶ Play';
+      if (isPlaying) {
+        const ch = getChapterAt(currentTime);
+        lastSpokenChapter = ch.id;
+        updateUiForChapter(ch);
+        speakChapter(ch);
+      } else if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      seekTo(0);
+      isPlaying = true;
+      playPauseBtn.textContent = '⏸ Pause';
+      speakChapter(CHAPTERS[0]);
+    });
+
+    timelineTrack.addEventListener('click', (e) => {
+      const rect = timelineTrack.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      seekTo(ratio * TOTAL_DURATION);
+    });
+
+    document.querySelectorAll('.speed-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        playbackRate = parseFloat(btn.dataset.speed);
+        document.querySelectorAll('.speed-btn').forEach((b) => {
+          b.className = 'speed-btn px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-white';
+        });
+        btn.className = 'speed-btn px-2.5 py-1.5 rounded-lg bg-[#38bdf8] text-slate-950 font-bold';
+      });
+    });
+
+    overlayMass.addEventListener('input', () => {
+      overlayMassVal.textContent = parseFloat(overlayMass.value).toFixed(1);
+    });
+    overlayVel.addEventListener('input', () => {
+      overlayVelVal.textContent = parseFloat(overlayVel.value).toFixed(1);
+    });
+
+    voiceBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceBtn.textContent = voiceEnabled ? '🔊 Озвучка: ВКЛ' : '🔇 Озвучка: ВЫКЛ';
+      if (!voiceEnabled && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    });
+
+    soundFxBtn.addEventListener('click', () => {
+      soundFxEnabled = !soundFxEnabled;
+      soundFxBtn.textContent = soundFxEnabled ? '🎵 Звук удара: ВКЛ' : '🔕 Звук удара: ВЫКЛ';
+    });
+
+    checkpointsToggleBtn.addEventListener('click', () => {
+      checkpointsEnabled = !checkpointsEnabled;
+      checkpointsToggleBtn.textContent = checkpointsEnabled ? '⏸ Чекпоинты: ВКЛ' : '▶ Чекпоинты: ВЫКЛ';
+    });
+
+    // Embed & Download Modal
+    const embedModal = document.getElementById('embedModal');
+    const openEmbedBtn = document.getElementById('openEmbedBtn');
+    const closeEmbedBtn = document.getElementById('closeEmbedBtn');
+    const copyIframeBtn = document.getElementById('copyIframeBtn');
+    const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+    const copyStatus = document.getElementById('copyStatus');
+    const iframeCodeArea = document.getElementById('iframeCodeArea');
+
+    openEmbedBtn.addEventListener('click', () => embedModal.classList.remove('hidden'));
+    closeEmbedBtn.addEventListener('click', () => embedModal.classList.add('hidden'));
+    embedModal.addEventListener('click', (e) => {
+      if (e.target === embedModal) embedModal.classList.add('hidden');
+    });
+
+    copyIframeBtn.addEventListener('click', () => {
+      iframeCodeArea.select();
+      try {
+        document.execCommand('copy');
+        copyStatus.textContent = 'Код iframe скопирован!';
+        copyStatus.classList.remove('hidden');
+      } catch (_) {}
+    });
+
+    downloadHtmlBtn.addEventListener('click', () => {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'impulse_interactive_video.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        copyStatus.textContent = 'Файл сохранён!';
+        copyStatus.classList.remove('hidden');
+      } catch (_) {}
+    });
+
+    window.addEventListener('resize', resizeCanvas);
+    window.addEventListener('load', () => {
+      resizeCanvas();
+      updateUiForChapter(CHAPTERS[0]);
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
